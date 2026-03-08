@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>幸福故事館尋寶遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Noto+Serif+TC:wght@300;400;600;700&family=Playfair+Display:ital@0;1&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rose:#B76E79;
+  --rose-light:#E6B3A3;
+  --dusty:#9E5C66;
+  --gold:#D4AF37;
+  --text:#4A3B32;
+  --bg1:#FFFaf8;
+  --bg2:#F8E8E8;
+  --panel:rgba(255,255,255,.74);
+  --panel-border:rgba(255,255,255,.95);
+  --shadow:rgba(183,110,121,.14);
+  --scroll-track:rgba(230,179,163,.22);
+  --scroll-thumb:rgba(183,110,121,.42);
+  --scroll-thumb-hover:rgba(158,92,102,.68);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  overflow-x:hidden;
+  color:var(--text);
+  font-family:"Noto Serif TC","Microsoft JhengHei",serif;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255,255,255,.86) 0%, rgba(255,255,255,0) 28%),
+    radial-gradient(circle at 82% 16%, rgba(230,179,163,.24) 0%, rgba(230,179,163,0) 28%),
+    radial-gradient(circle at 50% 75%, rgba(183,110,121,.12) 0%, rgba(183,110,121,0) 35%),
+    linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+button,input,textarea{font:inherit}
+
+/* 統一主題捲軸 */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#storywed-ladder-app::-webkit-scrollbar,
+textarea::-webkit-scrollbar,
+.modal-input::-webkit-scrollbar,
+.ladder-stage::-webkit-scrollbar,
+.results-scroll::-webkit-scrollbar{
+  width:10px;
+  height:10px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+#storywed-ladder-app::-webkit-scrollbar-track,
+textarea::-webkit-scrollbar-track,
+.modal-input::-webkit-scrollbar-track,
+.ladder-stage::-webkit-scrollbar-track,
+.results-scroll::-webkit-scrollbar-track{
+  background:var(--scroll-track);
+  border-radius:999px;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+#storywed-ladder-app::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb,
+.modal-input::-webkit-scrollbar-thumb,
+.ladder-stage::-webkit-scrollbar-thumb,
+.results-scroll::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg, var(--rose-light) 0%, var(--rose) 100%);
+  border-radius:999px;
+  border:2px solid rgba(255,255,255,.55);
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+#storywed-ladder-app::-webkit-scrollbar-thumb:hover,
+textarea::-webkit-scrollbar-thumb:hover,
+.modal-input::-webkit-scrollbar-thumb:hover,
+.ladder-stage::-webkit-scrollbar-thumb:hover,
+.results-scroll::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(180deg, var(--rose) 0%, var(--dusty) 100%);
+}
+
+#storywed-ladder-app{
+  position:relative;
+  width:100%;
+  min-height:100vh;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255,255,255,.86) 0%, rgba(255,255,255,0) 28%),
+    radial-gradient(circle at 82% 16%, rgba(230,179,163,.24) 0%, rgba(230,179,163,0) 28%),
+    radial-gradient(circle at 50% 75%, rgba(183,110,121,.12) 0%, rgba(183,110,121,0) 35%),
+    linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+#storywed-ladder-app:fullscreen,
+#storywed-ladder-app:-webkit-full-screen{
+  width:100vw;
+  height:100vh;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255,255,255,.86) 0%, rgba(255,255,255,0) 28%),
+    radial-gradient(circle at 82% 16%, rgba(230,179,163,.24) 0%, rgba(230,179,163,0) 28%),
+    radial-gradient(circle at 50% 75%, rgba(183,110,121,.12) 0%, rgba(183,110,121,0) 35%),
+    linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+}
+.petals-bg,
+#celebration-overlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+#celebration-overlay{z-index:60}
+.petal{
+  position:absolute;
+  top:-40px;
+  opacity:0;
+  border-radius:70% 30% 75% 25% / 60% 70% 30% 40%;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.96) 0%, rgba(255,235,242,.92) 40%, rgba(244,204,218,.86) 75%, rgba(183,110,121,.38) 100%);
+  box-shadow:0 2px 8px rgba(183,110,121,.12);
+  filter:blur(.15px);
+}
+.app-shell{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  padding:20px 18px 22px;
+}
+.topbar{
+  width:min(1480px,100%);
+  margin:0 auto 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.brand{
+  color:var(--rose);
+  font-family:"Cormorant Garamond",serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+}
+.topbar-badges{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.badge{
+  background:rgba(255,255,255,.74);
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:999px;
+  padding:10px 16px;
+  font-size:13px;
+  letter-spacing:.14em;
+  box-shadow:0 8px 20px rgba(183,110,121,.08);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.badge strong{color:var(--rose)}
+.hide{display:none !important}
+.view{
+  width:min(1480px,100%);
+  margin:0 auto;
+}
+.glass{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:30px;
+  box-shadow:0 18px 50px var(--shadow), inset 0 0 0 1px rgba(255,255,255,.38);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.hero{
+  text-align:center;
+  margin:4px auto 18px;
+}
+.eyebrow{
+  color:var(--rose);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+}
+.title{
+  margin:8px 0 0;
+  font-size:44px;
+  line-height:1.12;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--rose) 0%, var(--gold) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.subtitle{
+  max-width:980px;
+  margin:10px auto 0;
+  color:rgba(74,59,50,.66);
+  line-height:1.9;
+  font-size:15px;
+}
+.setup-box{
+  max-width:980px;
+  margin:0 auto;
+  padding:28px;
+}
+.setup-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+}
+.field{display:flex; flex-direction:column}
+.field-label{
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.12em;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+textarea{
+  width:100%;
+  min-height:280px;
+  resize:vertical;
+  border-radius:24px;
+  padding:18px;
+  border:1px solid rgba(183,110,121,.2);
+  background:rgba(255,255,255,.92);
+  box-shadow:inset 0 2px 10px rgba(183,110,121,.05);
+  color:var(--text);
+  line-height:1.9;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+textarea:focus{
+  outline:none;
+  border-color:rgba(183,110,121,.6);
+  box-shadow:0 0 0 4px rgba(183,110,121,.08), inset 0 2px 10px rgba(183,110,121,.05);
+}
+.helper{
+  margin-top:8px;
+  text-align:right;
+  color:rgba(74,59,50,.48);
+  font-size:13px;
+}
+.button-row{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+.btn,.btn-soft,.btn-minor{
+  border:none;
+  cursor:pointer;
+  transition:.22s ease;
+  border-radius:999px;
+}
+.btn:hover,.btn-soft:hover,.btn-minor:hover{transform:translateY(-2px)}
+.btn{
+  padding:15px 28px;
+  color:#fff;
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:.06em;
+  background:linear-gradient(135deg,var(--rose) 0%,var(--rose-light) 100%);
+  box-shadow:0 12px 30px rgba(183,110,121,.26);
+}
+.btn-soft{
+  padding:13px 22px;
+  color:var(--dusty);
+  font-size:16px;
+  font-weight:700;
+  background:rgba(255,255,255,.84);
+  border:1px solid rgba(183,110,121,.12);
+  box-shadow:0 8px 20px rgba(183,110,121,.06);
+}
+.btn-minor{
+  padding:10px 16px;
+  font-size:13px;
+  font-weight:600;
+  color:rgba(74,59,50,.76);
+  background:rgba(255,255,255,.7);
+  border:1px solid rgba(183,110,121,.12);
+  box-shadow:0 8px 16px rgba(183,110,121,.04);
+}
+.note{
+  text-align:center;
+  margin-top:10px;
+  color:rgba(74,59,50,.46);
+  font-size:14px;
+}
+
+/* 遊戲頁 */
+.game-panel{
+  padding:16px 20px 16px;
+}
+.status-title{
+  min-height:38px;
+  text-align:center;
+  font-size:28px;
+  font-weight:700;
+  color:var(--rose);
+  letter-spacing:.08em;
+  margin-bottom:10px;
+}
+.ladder-stage{
+  position:relative;
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:18px 10px 22px;
+  border-radius:28px;
+  background:linear-gradient(180deg, rgba(255,255,255,.36) 0%, rgba(255,250,248,.68) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+.ladder-container{
+  position:relative;
+  min-width:860px;
+  height:480px;
+  margin:0 auto;
+}
+.ladder-top,
+.ladder-bottom{
+  position:absolute;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:space-around;
+  z-index:12;
+}
+.ladder-top{ top:-2px; align-items:flex-end; }
+.ladder-bottom{ bottom:-10px; align-items:flex-start; }
+.top-name{
+  min-width:88px;
+  max-width:132px;
+  text-align:center;
+  padding:6px 8px;
+  color:#8b7b71;
+  font-size:15px;
+  line-height:1.45;
+  transition:.3s ease;
+  position:relative;
+}
+.top-name::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:18px;
+  height:2px;
+  transform:translateX(-50%);
+  background:var(--gold);
+  border-radius:999px;
+  transition:.3s ease;
+}
+.top-name.active{
+  color:var(--rose);
+  font-weight:700;
+  transform:translateY(-2px) scale(1.06);
+}
+.top-name.active::after{
+  width:76%;
+  background:var(--rose);
+  box-shadow:0 2px 5px rgba(183,110,121,.3);
+}
+#ladder-canvas{
+  position:absolute;
+  left:0;
+  top:42px;
+  width:100%;
+  height:360px;
+  z-index:5;
+}
+#cat-avatar{
+  position:absolute;
+  left:0;
+  top:0;
+  z-index:20;
+  width:64px;
+  height:64px;
+  opacity:0;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.cat-svg{
+  width:64px;
+  height:64px;
+  overflow:visible;
+  filter:drop-shadow(0 8px 14px rgba(183,110,121,.28));
+}
+.cat-idle .cat-group{animation:catFloat 1.4s ease-in-out infinite alternate}
+.cat-run .cat-group{animation:catBounce .24s ease-in-out infinite alternate}
+.cat-run .leg-fl{animation:legRun .23s linear infinite alternate}
+.cat-run .leg-fr{animation:legRun .23s linear infinite alternate-reverse}
+.cat-run .leg-bl{animation:legRun .23s linear infinite alternate-reverse}
+.cat-run .leg-br{animation:legRun .23s linear infinite alternate}
+.cat-run .tail{animation:tailWag .23s linear infinite alternate}
+@keyframes catFloat{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes catBounce{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes legRun{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes tailWag{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+
+.chest-wrap{
+  position:relative;
+  width:92px;
+  min-height:112px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+}
+.chest-badge{
+  position:absolute;
+  bottom:84px;
+  left:50%;
+  transform:translateX(-50%);
+  min-width:94px;
+  max-width:140px;
+  padding:7px 12px;
+  text-align:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,#ffffff 0%, #FFFaf8 100%);
+  border:2px solid #F0D7CC;
+  box-shadow:0 6px 16px rgba(183,110,121,.08);
+  font-size:15px;
+  font-weight:700;
+  color:var(--text);
+  opacity:0;
+  transition:.45s ease;
+  line-height:1.45;
+}
+.chest-wrap.open .chest-badge{
+  opacity:1;
+}
+.chest-svg{
+  width:78px;
+  height:78px;
+  overflow:visible;
+  filter:grayscale(.08) opacity(.88);
+  transition:.35s ease;
+}
+.chest-wrap.active .chest-svg{
+  transform:translateY(-2px) scale(1.03);
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));
+}
+.chest-wrap.open .chest-svg{
+  transform:translateY(-6px) scale(1.08);
+  filter:drop-shadow(0 0 20px rgba(212,175,55,.6));
+}
+.chest-lid{
+  transform-origin:center 46px;
+  transition:.55s cubic-bezier(.18,.88,.32,1.2);
+}
+.chest-wrap.open .chest-lid{
+  transform:translateY(-21px) rotate(-18deg);
+}
+.chest-spark{
+  opacity:0;
+  transform:scale(.5);
+  transform-origin:center center;
+  transition:.7s ease;
+}
+.chest-wrap.open .chest-spark{
+  opacity:1;
+  transform:scale(1.15);
+}
+.result-card{
+  position:absolute;
+  left:50%;
+  top:45%;
+  width:min(420px,86%);
+  transform:translate(-50%,-50%) scale(.75);
+  opacity:0;
+  pointer-events:none;
+  z-index:40;
+  padding:24px 20px;
+  border-radius:24px;
+  background:linear-gradient(135deg,#ffffff 0%, #FFFaf8 100%);
+  border:2px solid #F0D7CC;
+  box-shadow:0 24px 52px rgba(183,110,121,.24), inset 0 0 18px rgba(212,175,55,.06);
+  text-align:center;
+}
+.result-card.persist{
+  opacity:1 !important;
+  transform:translate(-50%,-50%) scale(1) !important;
+}
+.result-script{
+  font-family:"Dancing Script",cursive;
+  font-size:44px;
+  margin:-6px 0 4px;
+  background:linear-gradient(135deg,#D4AF37 0%, #B76E79 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 4px 8px rgba(183,110,121,.12));
+}
+.result-name{
+  font-size:20px;
+  font-weight:700;
+  color:var(--dusty);
+}
+.result-prize{
+  font-size:32px;
+  font-weight:700;
+  margin-top:6px;
+  line-height:1.4;
+}
+.stage-actions{
+  margin-top:14px;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.bottom-back{
+  display:flex;
+  justify-content:center;
+  margin-top:12px;
+}
+
+/* 第三頁 */
+.results-panel{
+  max-width:1120px;
+  margin:0 auto;
+  padding:28px;
+}
+.results-scroll{
+  max-height:calc(100vh - 210px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding-right:8px;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+#storywed-ladder-app:fullscreen .results-scroll,
+#storywed-ladder-app:-webkit-full-screen .results-scroll{
+  max-height:calc(100vh - 220px);
+}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin:18px 0 24px;
+}
+.summary-card{
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:22px;
+  padding:18px;
+  text-align:center;
+  box-shadow:0 12px 28px rgba(183,110,121,.07);
+}
+.summary-label{
+  font-size:12px;
+  letter-spacing:.2em;
+  color:rgba(74,59,50,.44);
+}
+.summary-value{
+  margin-top:8px;
+  font-size:30px;
+  font-weight:700;
+  color:var(--dusty);
+}
+.result-list{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.result-row{
+  display:flex;
+  gap:14px;
+  align-items:center;
+  padding:18px;
+  border-radius:22px;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(183,110,121,.1);
+  box-shadow:0 8px 20px rgba(183,110,121,.05);
+}
+.result-index{
+  width:48px;
+  min-width:48px;
+  height:48px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--rose) 0%,var(--rose-light) 100%);
+}
+.result-content{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+}
+.result-left{
+  min-width:0;
+}
+.result-right{
+  text-align:right;
+  flex-shrink:0;
+}
+.result-content .label{
+  margin:0 0 6px;
+  font-size:12px;
+  color:rgba(74,59,50,.44);
+  letter-spacing:.18em;
+}
+.result-content .name{
+  font-size:18px;
+  font-weight:700;
+  color:var(--rose);
+}
+.result-content .prize{
+  font-size:22px;
+  font-weight:700;
+  line-height:1.5;
+}
+.empty{
+  border:1px dashed rgba(183,110,121,.2);
+  background:rgba(255,255,255,.7);
+  border-radius:22px;
+  padding:28px;
+  text-align:center;
+  color:rgba(74,59,50,.56);
+}
+
+/* 導入 */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(0,0,0,.32);
+  backdrop-filter:blur(4px);
+}
+.modal.show{display:flex}
+.modal-card{
+  width:min(760px,100%);
+  background:#fff;
+  border-radius:28px;
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 24px 60px rgba(0,0,0,.18);
+  padding:28px;
+}
+.modal-input{
+  width:100%;
+  min-height:210px;
+  margin-top:18px;
+  border-radius:22px;
+  border:1px solid rgba(183,110,121,.2);
+  padding:18px;
+  resize:vertical;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+#btn-fullscreen{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:80;
+  width:56px;
+  height:56px;
+  border:none;
+  border-radius:50%;
+  cursor:pointer;
+  color:var(--rose);
+  background:rgba(255,255,255,.95);
+  box-shadow:0 12px 28px rgba(183,110,121,.14);
+  font-size:22px;
+}
+@media (max-width: 980px){
+  .setup-grid,
+  .summary-grid{
+    grid-template-columns:1fr;
+  }
+  .result-content{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .result-right{
+    text-align:left;
+  }
+  .results-scroll{
+    max-height:none;
+    overflow:visible;
+    padding-right:0;
+  }
+}
+@media (max-width: 640px){
+  .app-shell{padding:16px 12px 22px}
+  .brand{font-size:22px}
+  .title{font-size:34px}
+  .setup-box,.results-panel,.game-panel{padding:18px}
+  .ladder-container{min-width:640px; height:450px}
+  #ladder-canvas{height:335px}
+  .status-title{font-size:24px}
+  .result-prize{font-size:28px}
+  #btn-fullscreen{right:12px;bottom:12px}
+}
+</style>
+</head>
+<body>
+<div id="storywed-ladder-app">
+  <div class="petals-bg" id="petals-bg"></div>
+  <div id="celebration-overlay"></div>
+
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">StoryWed</div>
+      <div class="topbar-badges">
+        <div class="badge">模式：<strong>尋寶爬格子</strong></div>
+        <div class="badge">參與人數：<strong id="header-count">0</strong></div>
+      </div>
+    </div>
+
+    <section id="setup-view" class="view">
+      <div class="hero">
+        <div class="eyebrow">StoryWed Treasure Adventure</div>
+        <h1 class="title">幸福故事館尋寶遊戲</h1>
+        <div class="subtitle">請輸入參與者與獎項，系統會自動生成尋寶圖，每位尋寶者將會對應一個寶箱。</div>
+      </div>
+
+      <div class="glass setup-box">
+        <div class="setup-grid">
+          <div class="field">
+            <div class="field-label">尋寶家名單</div>
+            <textarea id="names-data" placeholder="每行一位，例如：
+Nicole
+Annie
+王小美
+陳小宇"></textarea>
+            <div class="helper">共 <strong id="names-count">0</strong> 位</div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">寶箱獎項</div>
+            <textarea id="prizes-data" placeholder="每行一項，數量需與人物一致，例如：
+1000元紅包
+雙人餐券
+神秘小禮
+銘謝惠顧"></textarea>
+            <div class="helper">共 <strong id="prizes-count">0</strong> 項</div>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button type="button" id="btn-export-config" class="btn-soft">一鍵導出</button>
+          <button type="button" id="btn-import-config" class="btn-soft">一鍵導入</button>
+        </div>
+
+        <div class="note">可先完成設定並匯出代碼，活動開始前再快速貼上還原。</div>
+
+        <div class="button-row">
+          <button type="button" id="go-to-game-btn" class="btn">確認設定，進入尋寶大廳</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-view" class="view hide">
+      <div class="hero" style="margin-bottom:10px;">
+        <div class="eyebrow">StoryWed Treasure Adventure</div>
+        <h2 class="title" style="font-size:38px;">幸福故事館尋寶遊戲</h2>
+      </div>
+
+      <div class="glass game-panel">
+        <div id="status-title" class="status-title">準備開始尋寶之旅...</div>
+
+        <div id="ladder-stage" class="ladder-stage">
+          <div id="ladder-container" class="ladder-container">
+            <div id="ladder-top" class="ladder-top"></div>
+            <canvas id="ladder-canvas"></canvas>
+            <div id="ladder-bottom" class="ladder-bottom"></div>
+
+            <div id="cat-avatar">
+              <div id="cat-inner" class="cat-idle">
+                <svg viewBox="0 0 100 100" class="cat-svg">
+                  <g class="cat-group">
+                    <path class="tail" d="M22 60 Q5 58 10 34" fill="none" stroke="#5F4B43" stroke-width="7" stroke-linecap="round" style="transform-origin:22px 60px;"></path>
+                    <g class="leg-bl" style="transform-origin:32px 64px;">
+                      <rect x="28" y="64" width="9" height="20" rx="4.5" fill="#5F4B43"></rect>
+                      <rect x="28" y="77" width="9" height="8" rx="4.5" fill="#FFF7F5"></rect>
+                    </g>
+                    <g class="leg-br" style="transform-origin:46px 64px;">
+                      <rect x="42" y="64" width="9" height="20" rx="4.5" fill="#FDF3EF"></rect>
+                      <rect x="42" y="77" width="9" height="8" rx="4.5" fill="#F9D2C9"></rect>
+                    </g>
+                    <g class="leg-fl" style="transform-origin:60px 64px;">
+                      <rect x="56" y="64" width="9" height="20" rx="4.5" fill="#5F4B43"></rect>
+                      <rect x="56" y="77" width="9" height="8" rx="4.5" fill="#FFF7F5"></rect>
+                    </g>
+                    <g class="leg-fr" style="transform-origin:74px 64px;">
+                      <rect x="70" y="64" width="9" height="20" rx="4.5" fill="#FDF3EF"></rect>
+                      <rect x="70" y="77" width="9" height="8" rx="4.5" fill="#F9D2C9"></rect>
+                    </g>
+                    <path d="M20 55 Q20 36 45 34 L66 34 Q84 34 86 50 L85 61 Q84 73 66 73 L44 73 Q20 73 20 55 Z" fill="#5F4B43"></path>
+                    <path d="M49 73 L67 73 Q84 73 85 57 Q85 48 78 47 Q61 46 49 73 Z" fill="#FFF7F5"></path>
+                    <path d="M26 50 Q33 41 45 41" fill="none" stroke="#8F776C" stroke-width="3" stroke-linecap="round"></path>
+                    <g transform="translate(78,40)">
+                      <path d="M-12 -7 L-6 -23 L5 -10 Z" fill="#5F4B43"></path>
+                      <path d="M6 -10 L18 -22 L18 -5 Z" fill="#5F4B43"></path>
+                      <path d="M-8 -9 L-4 -18 L2 -10 Z" fill="#F6B7B0"></path>
+                      <path d="M8 -10 L14 -18 L15 -8 Z" fill="#F6B7B0"></path>
+                      <circle cx="2" cy="2" r="18" fill="#5F4B43"></circle>
+                      <path d="M-10 6 Q2 -9 16 4 A18 18 0 0 1 -10 6 Z" fill="#FFF7F5"></path>
+                      <ellipse cx="2" cy="10" rx="11" ry="8.5" fill="#FFF7F5"></ellipse>
+                      <circle cx="-2" cy="0" r="2.9" fill="#2F2622"></circle>
+                      <circle cx="9" cy="-1" r="2.9" fill="#2F2622"></circle>
+                      <circle cx="-1" cy="-1" r="1" fill="#fff"></circle>
+                      <circle cx="10" cy="-2" r="1" fill="#fff"></circle>
+                      <path d="M3 7 L0 10 L6 10 Z" fill="#F39AA2"></path>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <div id="result-card" class="result-card">
+              <div class="result-script">Treasure Found</div>
+              <div id="result-name" class="result-name">Nicole</div>
+              <div id="result-prize" class="result-prize">獲得 雙人餐券</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" id="btn-main-action" class="btn">輪到第 1 位出發</button>
+          <button type="button" id="btn-go-results" class="btn-soft hide">查看完整結果</button>
+        </div>
+
+        <div class="bottom-back">
+          <button type="button" id="btn-back-setup" class="btn-minor">回到設定</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-view" class="view hide">
+      <div class="hero">
+        <div class="eyebrow">StoryWed Treasure Results</div>
+        <h2 class="title" style="font-size:40px;">尋寶遊戲完整結果</h2>
+      </div>
+
+      <div class="glass results-panel">
+        <div class="results-scroll">
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="summary-label">總參與人數</div>
+              <div id="summary-total" class="summary-value">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">已完成輪數</div>
+              <div id="summary-finished" class="summary-value">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">最後開出</div>
+              <div id="summary-last" class="summary-value" style="font-size:22px;">—</div>
+            </div>
+          </div>
+
+          <div id="result-list" class="result-list"></div>
+
+          <div class="button-row" style="margin-top:24px;">
+            <button type="button" id="btn-back-game" class="btn-soft">返回遊戲頁</button>
+            <button type="button" id="btn-restart" class="btn">重新開始</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <button id="btn-fullscreen" type="button" title="全螢幕">⤢</button>
+</div>
+
+<div id="import-modal" class="modal">
+  <div class="modal-card">
+    <div class="hero" style="margin:0;">
+      <div class="eyebrow">Import Config</div>
+      <h3 class="title" style="font-size:34px;">貼上設定代碼</h3>
+      <div class="subtitle">將先前匯出的代碼貼在下方，即可自動還原名單、獎項與設定內容。</div>
+    </div>
+    <textarea id="import-code-input" class="modal-input" placeholder="請貼上 STORYWEDLADDERCFG: 開頭的設定代碼"></textarea>
+    <div class="button-row">
+      <button type="button" id="confirm-import-btn" class="btn">確認導入</button>
+      <button type="button" id="close-import-modal-btn" class="btn-soft">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const app = document.getElementById('storywed-ladder-app');
+
+  const namesInput = document.getElementById('names-data');
+  const prizesInput = document.getElementById('prizes-data');
+  const namesCount = document.getElementById('names-count');
+  const prizesCount = document.getElementById('prizes-count');
+  const headerCount = document.getElementById('header-count');
+
+  const setupView = document.getElementById('setup-view');
+  const gameView = document.getElementById('game-view');
+  const resultsView = document.getElementById('results-view');
+
+  const ladderStage = document.getElementById('ladder-stage');
+  const ladderContainer = document.getElementById('ladder-container');
+  const ladderTop = document.getElementById('ladder-top');
+  const ladderBottom = document.getElementById('ladder-bottom');
+  const ladderCanvas = document.getElementById('ladder-canvas');
+  const ctx = ladderCanvas.getContext('2d');
+
+  const catAvatar = document.getElementById('cat-avatar');
+  const catInner = document.getElementById('cat-inner');
+
+  const btnMainAction = document.getElementById('btn-main-action');
+  const btnGoResults = document.getElementById('btn-go-results');
+  const btnBackSetup = document.getElementById('btn-back-setup');
+  const btnBackGame = document.getElementById('btn-back-game');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnGoToGame = document.getElementById('go-to-game-btn');
+  const btnExportConfig = document.getElementById('btn-export-config');
+  const btnImportConfig = document.getElementById('btn-import-config');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+
+  const statusTitle = document.getElementById('status-title');
+
+  const resultCard = document.getElementById('result-card');
+  const resultName = document.getElementById('result-name');
+  const resultPrize = document.getElementById('result-prize');
+
+  const summaryTotal = document.getElementById('summary-total');
+  const summaryFinished = document.getElementById('summary-finished');
+  const summaryLast = document.getElementById('summary-last');
+  const resultList = document.getElementById('result-list');
+
+  const importModal = document.getElementById('import-modal');
+  const importCodeInput = document.getElementById('import-code-input');
+  const confirmImportBtn = document.getElementById('confirm-import-btn');
+  const closeImportModalBtn = document.getElementById('close-import-modal-btn');
+
+  const celebrationOverlay = document.getElementById('celebration-overlay');
+  const petalsBg = document.getElementById('petals-bg');
+
+  let state = {
+    names: [],
+    prizes: [],
+    rungMap: [],
+    results: [],
+    playerIndex: 0,
+    rowCount: 10,
+    colCount: 0,
+    isAnimating: false,
+    phase: 'idle'
+  };
+
+  function countLines(v) {
+    return v.split('\n').map(s => s.trim()).filter(Boolean).length;
+  }
+
+  function updateCounts() {
+    namesCount.textContent = countLines(namesInput.value);
+    prizesCount.textContent = countLines(prizesInput.value);
+  }
+
+  namesInput.addEventListener('input', updateCounts);
+  prizesInput.addEventListener('input', updateCounts);
+
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.style.position = 'fixed';
+    toast.style.right = '18px';
+    toast.style.bottom = '18px';
+    toast.style.zIndex = '120';
+    toast.style.maxWidth = '420px';
+    toast.style.padding = '14px 16px';
+    toast.style.background = 'rgba(255,255,255,.96)';
+    toast.style.border = '1px solid rgba(183,110,121,.14)';
+    toast.style.borderRadius = '18px';
+    toast.style.boxShadow = '0 18px 40px rgba(183,110,121,.18)';
+    toast.style.color = '#4A3B32';
+    toast.style.lineHeight = '1.7';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    toast.animate([{ transform:'translateY(16px)', opacity:0 }, { transform:'translateY(0)', opacity:1 }], { duration:260, easing:'ease-out', fill:'forwards' });
+    setTimeout(() => {
+      toast.animate([{ transform:'translateY(0)', opacity:1 }, { transform:'translateY(14px)', opacity:0 }], { duration:240, easing:'ease-in', fill:'forwards' }).onfinish = () => toast.remove();
+    }, 3000);
+  }
+
+  function switchView(showEl) {
+    [setupView, gameView, resultsView].forEach(v => v.classList.add('hide'));
+    showEl.classList.remove('hide');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function encodeConfig(data) {
+    return 'STORYWEDLADDERCFG:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  }
+
+  function decodeConfig(code) {
+    const txt = String(code || '').trim();
+    if (!txt.startsWith('STORYWEDLADDERCFG:')) throw new Error('格式錯誤');
+    const base64 = txt.replace('STORYWEDLADDERCFG:', '');
+    return JSON.parse(decodeURIComponent(escape(atob(base64))));
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    temp.style.left = '-9999px';
+    document.body.appendChild(temp);
+    temp.focus();
+    temp.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) {}
+    temp.remove();
+    return ok;
+  }
+
+  btnExportConfig.addEventListener('click', async () => {
+    const names = namesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+    const prizes = prizesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+    if (!names.length || !prizes.length) {
+      showToast('請先完成名單與獎項設定後再導出。');
+      return;
+    }
+    const code = encodeConfig({ version: 1, names, prizes });
+    const copied = await copyText(code);
+    showToast(copied ? '已複製代碼，請保存於記事本中，使用時僅需一鍵導入貼上即可。' : '導出失敗，請稍後再試。');
+  });
+
+  btnImportConfig.addEventListener('click', () => {
+    importCodeInput.value = '';
+    importModal.classList.add('show');
+  });
+
+  closeImportModalBtn.addEventListener('click', () => importModal.classList.remove('show'));
+  importModal.addEventListener('click', (e) => {
+    if (e.target === importModal) importModal.classList.remove('show');
+  });
+
+  confirmImportBtn.addEventListener('click', () => {
+    try {
+      const data = decodeConfig(importCodeInput.value);
+      if (!Array.isArray(data.names) || !Array.isArray(data.prizes)) throw new Error('內容錯誤');
+      namesInput.value = data.names.join('\n');
+      prizesInput.value = data.prizes.join('\n');
+      updateCounts();
+      importModal.classList.remove('show');
+      showToast('設定已成功導入並還原。');
+    } catch (e) {
+      showToast('導入失敗，請確認代碼是否正確。');
+    }
+  });
+
+  function createBackgroundPetals() {
+    petalsBg.innerHTML = '';
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const w = 10 + Math.random() * 12;
+      p.style.width = `${w}px`;
+      p.style.height = `${w * (1.2 + Math.random() * .35)}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      petalsBg.appendChild(p);
+      animatePetal(p, true);
+    }
+  }
+
+  function animatePetal(el, loop = false) {
+    const drift = -80 + Math.random() * 160;
+    const rotate = -260 + Math.random() * 520;
+    const duration = 9000 + Math.random() * 7000;
+    const delay = Math.random() * 4000;
+    const sway = -50 + Math.random() * 100;
+    const anim = el.animate([
+      { transform:'translate3d(0,-40px,0) rotate(0deg)', opacity:0 },
+      { transform:`translate3d(${sway}px, 35vh, 0) rotate(${rotate * .45}deg)`, opacity:.72, offset:.28 },
+      { transform:`translate3d(${drift}px, 110vh, 0) rotate(${rotate}deg)`, opacity:0 }
+    ], { duration, delay, easing:'linear' });
+    anim.onfinish = () => {
+      if (loop) {
+        el.style.left = `${Math.random() * 100}%`;
+        animatePetal(el, true);
+      } else {
+        el.remove();
+      }
+    };
+  }
+
+  function celebratePetals() {
+    for (let i = 0; i < 44; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const w = 12 + Math.random() * 18;
+      p.style.width = `${w}px`;
+      p.style.height = `${w * (1.15 + Math.random() * .42)}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      celebrationOverlay.appendChild(p);
+      animatePetal(p, false);
+    }
+  }
+
+  function chestSvg() {
+    return `
+      <svg viewBox="0 0 100 100" class="chest-svg">
+        <defs>
+          <linearGradient id="woodA" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#DFA56F"/>
+            <stop offset="100%" stop-color="#A96F45"/>
+          </linearGradient>
+          <linearGradient id="goldA" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F6E19D"/>
+            <stop offset="55%" stop-color="#D4AF37"/>
+            <stop offset="100%" stop-color="#A97D18"/>
+          </linearGradient>
+        </defs>
+        <g class="chest-spark">
+          <circle cx="50" cy="28" r="22" fill="rgba(244,225,166,.42)"></circle>
+          <path d="M50 7 L53 18 L64 21 L53 24 L50 35 L47 24 L36 21 L47 18 Z" fill="#FFF9E8"></path>
+        </g>
+        <g>
+          <path d="M18 50 L82 50 L77 84 L23 84 Z" fill="url(#woodA)" stroke="#7A4C2B" stroke-width="2"></path>
+          <path d="M18 50 L82 50 L82 55 L18 55 Z" fill="url(#goldA)"></path>
+          <path d="M28 55 L32 81" stroke="url(#goldA)" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M72 55 L68 81" stroke="url(#goldA)" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M18 48 C18 22 82 22 82 48 L82 50 L18 50 Z" class="chest-lid" fill="url(#woodA)" stroke="#7A4C2B" stroke-width="2"></path>
+          <path d="M18 47 C18 22 82 22 82 47" class="chest-lid" fill="none" stroke="url(#goldA)" stroke-width="4"></path>
+          <rect x="42" y="42" width="16" height="15" rx="3" fill="url(#goldA)" stroke="#7A4C2B" stroke-width="1.2"></rect>
+          <circle cx="50" cy="49" r="2.3" fill="#7A4C2B"></circle>
+        </g>
+      </svg>`;
+  }
+
+  function buildLadderData() {
+    const cols = state.colCount;
+    const rows = state.rowCount;
+    const rungMap = [];
+    for (let r = 0; r < rows; r++) {
+      const row = new Array(cols - 1).fill(false);
+      const maxRungs = Math.max(1, Math.floor((cols - 1) * 0.42));
+      const picks = Array.from({ length: cols - 1 }, (_, i) => i).sort(() => Math.random() - .5);
+      let count = 0;
+      for (const c of picks) {
+        if (count >= maxRungs) break;
+        if ((c > 0 && row[c - 1]) || (c < cols - 2 && row[c + 1])) continue;
+        if (r > 0 && rungMap[r - 1][c]) continue;
+        row[c] = true;
+        count++;
+      }
+      rungMap.push(row);
+    }
+    state.rungMap = rungMap;
+  }
+
+  function buildGameDOM() {
+    ladderTop.innerHTML = '';
+    ladderBottom.innerHTML = '';
+
+    const minWidth = Math.max(860, state.colCount * 120);
+    ladderContainer.style.minWidth = `${minWidth}px`;
+
+    state.names.forEach((name, i) => {
+      const div = document.createElement('div');
+      div.className = 'top-name';
+      div.id = `top-name-${i}`;
+      div.textContent = name;
+      ladderTop.appendChild(div);
+    });
+
+    state.prizes.forEach((prize, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'chest-wrap';
+      wrap.id = `chest-wrap-${i}`;
+      wrap.innerHTML = `${chestSvg()}<div class="chest-badge">${prize}</div>`;
+      ladderBottom.appendChild(wrap);
+    });
+  }
+
+  function drawHandLine(x1, y1, x2, y2, color, width, wobble = 1.7, segments = 12) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    for (let i = 1; i <= segments; i++) {
+      const t = i / segments;
+      const x = x1 + (x2 - x1) * t + (Math.random() - .5) * wobble;
+      const y = y1 + (y2 - y1) * t + (Math.random() - .5) * wobble;
+      ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function drawLadderCanvas() {
+    const rect = ladderCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    ladderCanvas.width = rect.width * dpr;
+    ladderCanvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!state.colCount) return;
+
+    const colSpacing = w / state.colCount;
+    const rowSpacing = h / (state.rowCount + 1);
+
+    for (let c = 0; c < state.colCount; c++) {
+      const x = (c * colSpacing) + colSpacing / 2;
+      drawHandLine(x - 2, 0, x - 2, h, 'rgba(194,138,106,.95)', 4.2, 1.1, 14);
+      drawHandLine(x + 2, 0, x + 2, h, 'rgba(223,173,132,.95)', 4.2, 1.1, 14);
+    }
+
+    for (let r = 0; r < state.rowCount; r++) {
+      const y = (r + 1) * rowSpacing;
+      for (let c = 0; c < state.colCount - 1; c++) {
+        if (!state.rungMap[r][c]) continue;
+        const x1 = (c * colSpacing) + colSpacing / 2 + 2;
+        const x2 = ((c + 1) * colSpacing) + colSpacing / 2 - 2;
+
+        drawHandLine(x1, y - 3, x2, y - 3, '#C88F5A', 4.6, 1.4, 8);
+        drawHandLine(x1, y + 2, x2, y + 2, '#E5B37F', 4.2, 1.4, 8);
+
+        for (let k = 0; k < 3; k++) {
+          const tx = x1 + ((x2 - x1) * (k + 1) / 4);
+          drawHandLine(tx, y - 6, tx, y + 6, '#9A6540', 1.4, .4, 3);
+        }
+      }
+    }
+  }
+
+  function computePathForPlayer(playerIndex) {
+    const rect = ladderCanvas.getBoundingClientRect();
+    const colSpacing = rect.width / state.colCount;
+    const rowSpacing = rect.height / (state.rowCount + 1);
+    const topOffset = 42;
+
+    let currentCol = playerIndex;
+    const path = [];
+    path.push({ x: currentCol * colSpacing + colSpacing / 2, y: topOffset });
+
+    for (let r = 0; r < state.rowCount; r++) {
+      const y = topOffset + (r + 1) * rowSpacing;
+      path.push({ x: currentCol * colSpacing + colSpacing / 2, y });
+
+      if (currentCol > 0 && state.rungMap[r][currentCol - 1]) {
+        currentCol--;
+        path.push({ x: currentCol * colSpacing + colSpacing / 2, y });
+      } else if (currentCol < state.colCount - 1 && state.rungMap[r][currentCol]) {
+        currentCol++;
+        path.push({ x: currentCol * colSpacing + colSpacing / 2, y });
+      }
+    }
+
+    path.push({
+      x: currentCol * colSpacing + colSpacing / 2,
+      y: topOffset + rect.height + 10
+    });
+
+    return { path, endCol: currentCol };
+  }
+
+  function setCatPosition(x, y, scaleX = 1) {
+    catAvatar.style.left = `${x}px`;
+    catAvatar.style.top = `${y}px`;
+    catAvatar.style.transform = `translate(-50%, -50%) scaleX(${scaleX})`;
+  }
+
+  function clearActiveTop() {
+    document.querySelectorAll('.top-name.active').forEach(el => el.classList.remove('active'));
+  }
+
+  function updateGameTexts() {
+    if (state.phase === 'finished') {
+      statusTitle.textContent = '所有尋寶家都已完成旅程';
+      btnMainAction.textContent = '查看完整結果';
+      btnMainAction.classList.remove('hide');
+      btnGoResults.classList.add('hide');
+      return;
+    }
+
+    if (state.playerIndex < state.colCount) {
+      statusTitle.textContent = `輪到 ${state.names[state.playerIndex]} 出發...`;
+      btnMainAction.textContent = `輪到第 ${state.playerIndex + 1} 位出發`;
+    }
+  }
+
+  function showResultCard(name, prize) {
+    resultName.textContent = name;
+    resultPrize.textContent = `獲得 ${prize}`;
+    resultCard.classList.add('persist');
+    resultCard.animate([
+      { opacity:0, transform:'translate(-50%,-50%) scale(.72)' },
+      { opacity:1, transform:'translate(-50%,-50%) scale(1.03)', offset:.72 },
+      { opacity:1, transform:'translate(-50%,-50%) scale(1)' }
+    ], { duration:700, easing:'cubic-bezier(.18,.88,.32,1.2)', fill:'forwards' });
+  }
+
+  function hideResultCardAnimated() {
+    return new Promise(resolve => {
+      if (!resultCard.classList.contains('persist')) {
+        resolve();
+        return;
+      }
+      const anim = resultCard.animate([
+        { opacity:1, transform:'translate(-50%,-50%) scale(1)' },
+        { opacity:0, transform:'translate(-50%,-50%) scale(.82)' }
+      ], { duration:240, easing:'ease-in', fill:'forwards' });
+      anim.onfinish = () => {
+        resultCard.classList.remove('persist');
+        resultCard.style.opacity = '0';
+        resultCard.style.transform = 'translate(-50%,-50%) scale(.72)';
+        resolve();
+      };
+    });
+  }
+
+  function hideResultCardInstant() {
+    resultCard.classList.remove('persist');
+    resultCard.style.opacity = '0';
+    resultCard.style.transform = 'translate(-50%,-50%) scale(.72)';
+  }
+
+  function renderResultsPage() {
+    summaryTotal.textContent = state.names.length;
+    summaryFinished.textContent = state.results.length;
+    summaryLast.textContent = state.results.length ? state.results[state.results.length - 1].prize : '—';
+
+    if (!state.results.length) {
+      resultList.innerHTML = `<div class="empty">目前還沒有尋寶結果。</div>`;
+      return;
+    }
+
+    resultList.innerHTML = state.results.map((item, idx) => `
+      <div class="result-row">
+        <div class="result-index">${idx + 1}</div>
+        <div class="result-content">
+          <div class="result-left">
+            <div class="label">尋寶者姓名</div>
+            <div class="name">${escapeHTML(item.name)}</div>
+          </div>
+          <div class="result-right">
+            <div class="label">獲得獎項</div>
+            <div class="prize">${escapeHTML(item.prize)}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;');
+  }
+
+  async function animateCat(from, to, duration, scaleX) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const sx = from.x, sy = from.y, ex = to.x, ey = to.y;
+
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const x = sx + (ex - sx) * eased;
+        const y = sy + (ey - sy) * eased;
+        setCatPosition(x, y, scaleX);
+
+        const targetScroll = Math.max(0, x - ladderStage.clientWidth / 2);
+        ladderStage.scrollLeft = targetScroll;
+
+        if (t < 1) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  async function startRound() {
+    if (state.isAnimating || state.playerIndex >= state.colCount) return;
+
+    state.isAnimating = true;
+    state.phase = 'animating';
+    btnMainAction.disabled = true;
+    clearActiveTop();
+
+    const activeTop = document.getElementById(`top-name-${state.playerIndex}`);
+    if (activeTop) activeTop.classList.add('active');
+
+    const { path, endCol } = computePathForPlayer(state.playerIndex);
+    const playerName = state.names[state.playerIndex];
+    const wonPrize = state.prizes[endCol];
+
+    ladderStage.scrollTo({ left: Math.max(0, path[0].x - ladderStage.clientWidth / 2), behavior: 'smooth' });
+
+    catAvatar.style.opacity = '1';
+    catInner.classList.remove('cat-idle');
+    catInner.classList.add('cat-run');
+    setCatPosition(path[0].x, path[0].y, 1);
+
+    for (let i = 1; i < path.length; i++) {
+      const prev = path[i - 1];
+      const next = path[i];
+      const isHorizontal = prev.y === next.y;
+      const dur = isHorizontal ? 320 : 260;
+      const scaleX = next.x < prev.x ? -1 : 1;
+      await animateCat(prev, next, dur, scaleX);
+    }
+
+    catInner.classList.remove('cat-run');
+    catInner.classList.add('cat-idle');
+
+    const chest = document.getElementById(`chest-wrap-${endCol}`);
+    if (chest) {
+      chest.classList.add('active');
+      chest.classList.add('open');
+    }
+
+    celebratePetals();
+    showResultCard(playerName, wonPrize);
+
+    state.results.push({ name: playerName, prize: wonPrize });
+    state.playerIndex++;
+    state.isAnimating = false;
+
+    if (state.playerIndex >= state.colCount) {
+      state.phase = 'finished';
+      statusTitle.textContent = '所有尋寶家都已完成旅程';
+      btnMainAction.textContent = '查看完整結果';
+    } else {
+      state.phase = 'revealed';
+      statusTitle.textContent = `恭喜 ${playerName} 找到寶藏！`;
+      btnMainAction.textContent = `輪到第 ${state.playerIndex + 1} 位出發`;
+    }
+
+    btnMainAction.disabled = false;
+  }
+
+  function initGame() {
+    const names = namesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+    const prizes = prizesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+
+    if (names.length < 2) {
+      showToast('請至少輸入兩位尋寶家。');
+      return;
+    }
+    if (names.length !== prizes.length) {
+      showToast('人物數量與獎項數量需要一致。');
+      return;
+    }
+
+    const shuffledPrizes = [...prizes].sort(() => Math.random() - 0.5);
+
+    state.names = names;
+    state.prizes = shuffledPrizes;
+    state.results = [];
+    state.playerIndex = 0;
+    state.colCount = names.length;
+    state.rowCount = Math.max(8, Math.min(13, names.length + 4));
+    state.isAnimating = false;
+    state.phase = 'ready';
+
+    headerCount.textContent = String(state.colCount);
+
+    buildLadderData();
+    buildGameDOM();
+    switchView(gameView);
+
+    requestAnimationFrame(() => {
+      drawLadderCanvas();
+      clearActiveTop();
+      catAvatar.style.opacity = '0';
+      hideResultCardInstant();
+      btnMainAction.disabled = false;
+      btnMainAction.classList.remove('hide');
+      btnGoResults.classList.add('hide');
+      updateGameTexts();
+    });
+  }
+
+  btnGoToGame.addEventListener('click', initGame);
+
+  btnMainAction.addEventListener('click', async () => {
+    if (state.isAnimating) return;
+
+    if (state.phase === 'finished') {
+      renderResultsPage();
+      switchView(resultsView);
+      return;
+    }
+
+    if (state.phase === 'revealed') {
+      state.phase = 'ready';
+      await hideResultCardAnimated();
+      clearActiveTop();
+      updateGameTexts();
+      await startRound();
+      return;
+    }
+
+    if (state.phase === 'ready' || state.phase === 'idle') {
+      await startRound();
+    }
+  });
+
+  btnGoResults.addEventListener('click', () => {
+    renderResultsPage();
+    switchView(resultsView);
+  });
+
+  btnBackSetup.addEventListener('click', () => {
+    if (state.isAnimating) return;
+    switchView(setupView);
+  });
+
+  btnBackGame.addEventListener('click', () => {
+    switchView(gameView);
+  });
+
+  btnRestart.addEventListener('click', () => {
+    state = {
+      names: [],
+      prizes: [],
+      rungMap: [],
+      results: [],
+      playerIndex: 0,
+      rowCount: 10,
+      colCount: 0,
+      isAnimating: false,
+      phase: 'idle'
+    };
+    headerCount.textContent = '0';
+    switchView(setupView);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!gameView.classList.contains('hide') && state.colCount > 0) {
+      requestAnimationFrame(drawLadderCanvas);
+    }
+  });
+
+  btnFullscreen.addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) {
+        if (app.requestFullscreen) await app.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (e) {
+      showToast('此環境暫時無法啟用全螢幕。');
+    }
+  });
+
+  updateCounts();
+  createBackgroundPetals();
+})();
+</script>
+</body>
+</html>
