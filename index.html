@@ -87,7 +87,8 @@ textarea::-webkit-scrollbar-thumb:hover,
   position:relative;
   width:100%;
   min-height:100vh;
-  overflow:hidden;
+  overflow-x:hidden;
+  overflow-y:auto; /* 開啟垂直捲軸 */
   background:
     radial-gradient(circle at 18% 15%, rgba(255,255,255,.86) 0%, rgba(255,255,255,0) 28%),
     radial-gradient(circle at 82% 16%, rgba(230,179,163,.24) 0%, rgba(230,179,163,0) 28%),
@@ -100,6 +101,8 @@ textarea::-webkit-scrollbar-thumb:hover,
 #storywed-ladder-app:-webkit-full-screen{
   width:100vw;
   height:100vh;
+  overflow-x:hidden;
+  overflow-y:auto; /* 全螢幕模式也開啟垂直捲軸 */
   background:
     radial-gradient(circle at 18% 15%, rgba(255,255,255,.86) 0%, rgba(255,255,255,0) 28%),
     radial-gradient(circle at 82% 16%, rgba(230,179,163,.24) 0%, rgba(230,179,163,0) 28%),
@@ -108,7 +111,7 @@ textarea::-webkit-scrollbar-thumb:hover,
 }
 .petals-bg,
 #celebration-overlay{
-  position:absolute;
+  position:fixed; /* 改為 fixed，讓特效在網頁往下捲動時依然正常顯示 */
   inset:0;
   pointer-events:none;
   overflow:hidden;
