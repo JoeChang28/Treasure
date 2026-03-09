@@ -48,7 +48,8 @@ body::-webkit-scrollbar,
 textarea::-webkit-scrollbar,
 .modal-input::-webkit-scrollbar,
 .ladder-stage::-webkit-scrollbar,
-.results-scroll::-webkit-scrollbar{
+.results-scroll::-webkit-scrollbar,
+.prize-picker-scroll::-webkit-scrollbar {
   width:10px;
   height:10px;
 }
@@ -58,7 +59,8 @@ body::-webkit-scrollbar-track,
 textarea::-webkit-scrollbar-track,
 .modal-input::-webkit-scrollbar-track,
 .ladder-stage::-webkit-scrollbar-track,
-.results-scroll::-webkit-scrollbar-track{
+.results-scroll::-webkit-scrollbar-track,
+.prize-picker-scroll::-webkit-scrollbar-track {
   background:var(--scroll-track);
   border-radius:999px;
 }
@@ -68,7 +70,8 @@ body::-webkit-scrollbar-thumb,
 textarea::-webkit-scrollbar-thumb,
 .modal-input::-webkit-scrollbar-thumb,
 .ladder-stage::-webkit-scrollbar-thumb,
-.results-scroll::-webkit-scrollbar-thumb{
+.results-scroll::-webkit-scrollbar-thumb,
+.prize-picker-scroll::-webkit-scrollbar-thumb {
   background:linear-gradient(180deg, var(--rose-light) 0%, var(--rose) 100%);
   border-radius:999px;
   border:2px solid rgba(255,255,255,.55);
@@ -79,7 +82,8 @@ body::-webkit-scrollbar-thumb:hover,
 textarea::-webkit-scrollbar-thumb:hover,
 .modal-input::-webkit-scrollbar-thumb:hover,
 .ladder-stage::-webkit-scrollbar-thumb:hover,
-.results-scroll::-webkit-scrollbar-thumb:hover{
+.results-scroll::-webkit-scrollbar-thumb:hover,
+.prize-picker-scroll::-webkit-scrollbar-thumb:hover {
   background:linear-gradient(180deg, var(--rose) 0%, var(--dusty) 100%);
 }
 
@@ -241,7 +245,21 @@ textarea{
   scrollbar-color: var(--scroll-thumb) var(--scroll-track);
   scrollbar-width: thin;
 }
-textarea:focus{
+textarea.short-textarea {
+  min-height: 140px;
+}
+input.text-field {
+  width: 100%;
+  border-radius: 24px;
+  padding: 18px;
+  border: 1px solid rgba(183,110,121,.2);
+  background: rgba(255,255,255,.92);
+  box-shadow: inset 0 2px 10px rgba(183,110,121,.05);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+}
+textarea:focus, input.text-field:focus {
   outline:none;
   border-color:rgba(183,110,121,.6);
   box-shadow:0 0 0 4px rgba(183,110,121,.08), inset 0 2px 10px rgba(183,110,121,.05);
@@ -253,7 +271,7 @@ textarea:focus{
   font-size:13px;
 }
 
-/* 頭像設定區塊 */
+/* 頭像設定與指定獎項區塊 */
 .avatar-controls{
   display:flex;
   justify-content:center;
@@ -274,10 +292,9 @@ textarea:focus{
   transform:scale(1.2);
 }
 
-/* 一對一頭像對應表 */
 .mapping-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
   margin-top: 14px;
   padding: 16px;
@@ -287,20 +304,29 @@ textarea:focus{
 }
 .mapping-item {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   background: #fff;
-  padding: 8px 12px;
+  padding: 12px;
   border-radius: 16px;
   box-shadow: 0 4px 12px rgba(183,110,121,.08);
 }
+.mapping-item.row-style {
+  flex-direction: row;
+  align-items: center;
+}
 .mapping-item .name-text {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--dusty);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-align: center;
+}
+.mapping-item.row-style .name-text {
+  text-align: left;
+  flex: 1;
 }
 .mapping-btn {
   font-size: 24px;
@@ -321,6 +347,33 @@ textarea:focus{
   transform: scale(1.1);
   border-color: var(--rose);
   box-shadow: 0 4px 10px rgba(183,110,121,.15);
+}
+.prize-mapping-btn {
+  width: 100%;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  border: 1px solid rgba(183,110,121,.3);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: .2s;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prize-mapping-btn:hover {
+  background: rgba(255,255,255,1);
+  border-color: var(--rose);
+  box-shadow: 0 4px 10px rgba(183,110,121,.15);
+  transform: translateY(-2px);
+}
+.prize-mapping-btn.has-value {
+  background: linear-gradient(135deg, rgba(255,250,248,1) 0%, rgba(248,232,232,1) 100%);
+  border-color: var(--rose-light);
+  color: var(--rose);
 }
 
 .emoji-picker{
@@ -353,6 +406,42 @@ textarea:focus{
   background:rgba(255,255,255,1);
   box-shadow:0 4px 12px rgba(183,110,121,.2);
   transform:scale(1.1);
+}
+
+.prize-list-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 18px;
+  border: 1px solid rgba(183,110,121,.15);
+  background: rgba(255,255,255,.8);
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: .2s;
+  font-family: inherit;
+}
+.prize-list-btn:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--rose);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(183,110,121,.1);
+}
+.prize-list-btn.selected {
+  background: linear-gradient(135deg,var(--rose) 0%,var(--rose-light) 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(183,110,121,.24);
+}
+.prize-list-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: rgba(255,255,255,.4);
+  transform: none;
+  box-shadow: none;
 }
 
 .button-row{
@@ -530,7 +619,7 @@ textarea:focus{
   opacity:0;
   transition:.45s ease;
   line-height:1.45;
-  z-index: 30; /* 確保文字獎牌蓋過保留在原地的頭像 */
+  z-index: 30;
 }
 .chest-wrap.open .chest-badge{
   opacity:1;
@@ -733,7 +822,7 @@ textarea:focus{
   color:rgba(74,59,50,.56);
 }
 
-/* 導入與 Emoji 選擇模態框 */
+/* 導入與 Modal */
 .modal{
   position:fixed;
   inset:0;
@@ -868,6 +957,21 @@ Annie
               </div>
           </div>
 
+          <div class="field" style="grid-column: 1 / -1; margin-top: 10px;">
+            <div class="field-label">內定中獎名單（選填）</div>
+            <div class="subtitle" style="text-align:center; margin-top:-6px; margin-bottom:4px;">點選名字設定特定獎項，預設為隨機分配</div>
+            <div id="prize-mapping-area" class="mapping-grid">
+              </div>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1; margin-top: 10px;">
+            <div class="field-label">最後壓軸獎項（選填）</div>
+            <div class="subtitle" style="text-align:center; margin-top:-6px; margin-bottom:14px;">不管名單順序為何，此獎項強制安排在「最後一位」抽出</div>
+            <div style="display:flex; justify-content:center;">
+               <button type="button" id="btn-set-last-prize" class="prize-mapping-btn" style="max-width:320px; padding: 12px 28px; font-size:16px; border-radius:999px;">🎲 隨機（無指定）</button>
+            </div>
+          </div>
+
         </div>
 
         <div class="button-row">
@@ -920,7 +1024,7 @@ Annie
     <section id="results-view" class="view hide">
       <div class="hero">
         <div class="eyebrow">StoryWed Treasure Results</div>
-        <h2 class="title" style="font-size:40px;">幸運寶藏揭曉</h2>
+        <h2 class="title" style="font-size:40px;">尋寶遊戲完整結果</h2>
       </div>
 
       <div class="glass results-panel">
@@ -968,9 +1072,19 @@ Annie
     <div id="emoji-modal" class="modal">
       <div class="modal-card" style="max-width:400px; padding:24px;">
         <h3 class="title" style="font-size:26px; margin-top:0; margin-bottom:16px; text-align:center;">為尋寶家選擇頭像</h3>
-        <div id="modal-emoji-picker" class="emoji-picker"></div>
+        <div id="modal-emoji-picker" class="emoji-picker prize-picker-scroll" style="max-height: 320px; overflow-y: auto;"></div>
         <div class="button-row" style="margin-top:16px;">
           <button type="button" id="close-emoji-modal-btn" class="btn-soft">關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="prize-modal" class="modal">
+      <div class="modal-card" style="max-width:460px; padding:24px;">
+        <h3 id="prize-modal-title" class="title" style="font-size:26px; margin-top:0; margin-bottom:16px; text-align:center;">選擇指定獎項</h3>
+        <div id="modal-prize-picker" class="prize-picker-scroll" style="max-height: 360px; overflow-y: auto; padding-right: 8px;"></div>
+        <div class="button-row" style="margin-top:16px;">
+          <button type="button" id="close-prize-modal-btn" class="btn-soft">關閉</button>
         </div>
       </div>
     </div>
@@ -985,6 +1099,7 @@ Annie
 
   const namesInput = document.getElementById('names-data');
   const prizesInput = document.getElementById('prizes-data');
+  
   const namesCount = document.getElementById('names-count');
   const prizesCount = document.getElementById('prizes-count');
   const headerCount = document.getElementById('header-count');
@@ -1011,7 +1126,6 @@ Annie
   const btnFullscreen = document.getElementById('btn-fullscreen');
 
   const statusTitle = document.getElementById('status-title');
-
   const resultCard = document.getElementById('result-card');
   const resultName = document.getElementById('result-name');
   const resultPrize = document.getElementById('result-prize');
@@ -1030,13 +1144,20 @@ Annie
   const modalEmojiPicker = document.getElementById('modal-emoji-picker');
   const closeEmojiModalBtn = document.getElementById('close-emoji-modal-btn');
 
+  const prizeModal = document.getElementById('prize-modal');
+  const modalPrizePicker = document.getElementById('modal-prize-picker');
+  const closePrizeModalBtn = document.getElementById('close-prize-modal-btn');
+  const prizeModalTitle = document.getElementById('prize-modal-title');
+
   const celebrationOverlay = document.getElementById('celebration-overlay');
   const petalsBg = document.getElementById('petals-bg');
 
-  // Emoji 頭像相關設定
-  const avatarList = ['🧒🏻','👦🏻','👩🏻','🧑🏻','👩🏻‍🦱','🧑🏻‍🦱','👩🏻‍🦰','🧑🏻‍🦰','👱🏻‍♀️','👱🏻','👱🏻‍♂️','👩🏻‍🦳','🧑🏻‍🦳','🐷','🐰','🐶','🐱','🐭','🐹','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐸','🐤','🐝','🦄'];
-  const radioAvatarModes = document.querySelectorAll('input[name="avatar-mode"]');
   const avatarMappingArea = document.getElementById('avatar-mapping-area');
+  const prizeMappingArea = document.getElementById('prize-mapping-area');
+  const btnSetLastPrize = document.getElementById('btn-set-last-prize');
+  const radioAvatarModes = document.querySelectorAll('input[name="avatar-mode"]');
+  
+  const avatarList = ['🧒🏻','👦🏻','👩🏻','🧑🏻','👩🏻‍🦱','🧑🏻‍🦱','👩🏻‍🦰','🧑🏻‍🦰','👱🏻‍♀️','👱🏻','👱🏻‍♂️','👩🏻‍🦳','🧑🏻‍🦳','🐷','🐰','🐶','🐱','🐭','🐹','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐸','🐤','🐝','🦄'];
   
   let state = {
     names: [],
@@ -1051,10 +1172,12 @@ Annie
     avatarMode: 'random',
     avatarMap: {},       
     editingName: null,   
-    playerEmojis: []     
+    playerEmojis: [],
+    riggedMap: {},      
+    lastPrize: 'none',  
+    editingPrizeTarget: null 
   };
 
-  // 生成 Modal 內的 Emoji 選擇器
   avatarList.forEach(emoji => {
     const btn = document.createElement('button');
     btn.className = 'emoji-btn';
@@ -1069,7 +1192,6 @@ Annie
     modalEmojiPicker.appendChild(btn);
   });
 
-  // 切換頭像模式
   radioAvatarModes.forEach(radio => {
     radio.addEventListener('change', (e) => {
       state.avatarMode = e.target.value;
@@ -1085,30 +1207,32 @@ Annie
     namesCount.textContent = countLines(namesInput.value);
     prizesCount.textContent = countLines(prizesInput.value);
     updateAvatarMappingUI();
+    updatePrizeMappingUI();
   }
 
-  // 更新一對一專屬頭像的 UI
+  namesInput.addEventListener('input', updateCounts);
+  prizesInput.addEventListener('input', updateCounts);
+
   function updateAvatarMappingUI() {
     const names = namesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
-    
     if (state.avatarMode !== 'specific') {
       avatarMappingArea.classList.add('hide');
       return;
     }
     avatarMappingArea.classList.remove('hide');
-
-    // 若新加入的名字沒有頭像，預設給一個隨機的
     names.forEach(name => {
-      if (!state.avatarMap[name]) {
-        state.avatarMap[name] = avatarList[Math.floor(Math.random() * avatarList.length)];
-      }
+      if (!state.avatarMap[name]) state.avatarMap[name] = avatarList[Math.floor(Math.random() * avatarList.length)];
     });
 
     avatarMappingArea.innerHTML = '';
     names.forEach(name => {
       const item = document.createElement('div');
-      item.className = 'mapping-item';
+      item.className = 'mapping-item row-style';
       
+      const span = document.createElement('span');
+      span.className = 'name-text';
+      span.textContent = name;
+
       const btn = document.createElement('button');
       btn.className = 'mapping-btn';
       btn.type = 'button';
@@ -1118,24 +1242,174 @@ Annie
         emojiModal.classList.add('show');
       };
 
-      const span = document.createElement('span');
-      span.className = 'name-text';
-      span.textContent = name;
-
-      item.appendChild(btn);
       item.appendChild(span);
+      item.appendChild(btn);
       avatarMappingArea.appendChild(item);
     });
   }
 
-  namesInput.addEventListener('input', updateCounts);
-  prizesInput.addEventListener('input', updateCounts);
+  // 核心更新：獎項庫存控管邏輯
+  function updatePrizeMappingUI() {
+    const names = namesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+    const currentPrizes = prizesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
 
-  // 關閉 Emoji 選擇器
+    // 1. 計算目前的獎項庫存總數
+    let totalCounts = {};
+    currentPrizes.forEach(p => totalCounts[p] = (totalCounts[p] || 0) + 1);
+
+    let assignedCounts = {};
+
+    // 2. 檢查壓軸獎項是否還在清單內
+    if (state.lastPrize !== 'none') {
+       if (!totalCounts[state.lastPrize]) {
+           state.lastPrize = 'none';
+       }
+    }
+
+    // 3. 檢查每個人的指定獎項是否超過庫存
+    for (let name in state.riggedMap) {
+      let prize = state.riggedMap[name];
+      if (prize !== 'random') {
+        // 若名字被刪除了，清掉他的內定
+        if (!names.includes(name)) {
+           delete state.riggedMap[name];
+           continue;
+        }
+        // 如果該獎項被指派的次數大於或等於總數，代表名額不夠，強制還原成隨機
+        let assigned = assignedCounts[prize] || 0;
+        let total = totalCounts[prize] || 0;
+        if (assigned >= total) {
+          state.riggedMap[name] = 'random'; 
+        } else {
+          assignedCounts[prize] = assigned + 1; // 記錄已用掉一個名額
+        }
+      }
+    }
+
+    // 渲染名單內定按鈕
+    prizeMappingArea.innerHTML = '';
+    names.forEach(name => {
+      if (!state.riggedMap[name]) state.riggedMap[name] = 'random';
+
+      const item = document.createElement('div');
+      item.className = 'mapping-item';
+      
+      const span = document.createElement('span');
+      span.className = 'name-text';
+      span.textContent = name;
+
+      const btn = document.createElement('button');
+      btn.className = 'prize-mapping-btn';
+      if (state.riggedMap[name] !== 'random') {
+        btn.textContent = state.riggedMap[name];
+        btn.classList.add('has-value');
+      } else {
+        btn.textContent = '🎲 隨機';
+      }
+
+      btn.onclick = () => openPrizeModal(name);
+
+      item.appendChild(span);
+      item.appendChild(btn);
+      prizeMappingArea.appendChild(item);
+    });
+
+    // 渲染壓軸按鈕
+    if (state.lastPrize !== 'none') {
+      btnSetLastPrize.textContent = `🎯 壓軸：${state.lastPrize}`;
+      btnSetLastPrize.classList.add('has-value');
+    } else {
+      btnSetLastPrize.textContent = '🎲 隨機（無指定）';
+      btnSetLastPrize.classList.remove('has-value');
+    }
+    btnSetLastPrize.onclick = () => openPrizeModal('lastPrize');
+  }
+
+  function openPrizeModal(target) {
+    state.editingPrizeTarget = target;
+    const currentPrizes = prizesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+    
+    if (currentPrizes.length === 0) {
+      showToast('請先在上方的「寶箱獎項」輸入內容，才能進行指定喔！');
+      return;
+    }
+
+    modalPrizePicker.innerHTML = '';
+    
+    if (target === 'lastPrize') {
+      prizeModalTitle.textContent = '設定最後壓軸獎項';
+    } else {
+      prizeModalTitle.textContent = `指定獎項給 ${target}`;
+    }
+
+    // 加入「隨機/無指定」選項
+    const randomBtn = document.createElement('button');
+    randomBtn.className = 'prize-list-btn';
+    randomBtn.textContent = target === 'lastPrize' ? '🎲 無指定（隨機安排）' : '🎲 隨機分配';
+    randomBtn.onclick = () => {
+      if (target === 'lastPrize') state.lastPrize = 'none';
+      else state.riggedMap[target] = 'random';
+      updatePrizeMappingUI();
+      prizeModal.classList.remove('show');
+    };
+    modalPrizePicker.appendChild(randomBtn);
+
+    // 計算庫存與已被「其他人」佔用的名額
+    let totalCounts = {};
+    currentPrizes.forEach(p => totalCounts[p] = (totalCounts[p] || 0) + 1);
+
+    let otherAssignedCounts = {};
+    for (let name in state.riggedMap) {
+      // 計算別人拿走的數量 (不包含自己，因為自己換獎項會把原本的釋放出來)
+      if (state.riggedMap[name] !== 'random' && name !== target) {
+        otherAssignedCounts[state.riggedMap[name]] = (otherAssignedCounts[state.riggedMap[name]] || 0) + 1;
+      }
+    }
+    // 注意：壓軸(lastPrize)不佔用對人的名額，因為被指定的人依然可以帶著該獎項去壓軸！
+
+    // 去除重複，確保選項只出現一次
+    const uniquePrizes = [...new Set(currentPrizes)];
+    uniquePrizes.forEach(prize => {
+      const btn = document.createElement('button');
+      btn.className = 'prize-list-btn';
+      
+      let total = totalCounts[prize];
+      let otherAssigned = otherAssignedCounts[prize] || 0;
+      let remaining = total - otherAssigned; // 剩餘可用名額
+
+      let isSelected = false;
+      if (target === 'lastPrize' && state.lastPrize === prize) isSelected = true;
+      if (target !== 'lastPrize' && state.riggedMap[target] === prize) isSelected = true;
+
+      if (isSelected) {
+        btn.classList.add('selected');
+      }
+
+      // 如果是「對人指定」，且名額被別人選光了(remaining <= 0)，且也不是自己目前選的，就顯示（已無名額）且無法點擊
+      // 如果是「壓軸設定」，不用檢查 remaining，因為它不消耗獎項實體，只是決定該獎項在哪開出
+      if (target !== 'lastPrize' && remaining <= 0 && !isSelected) {
+        btn.disabled = true;
+        btn.textContent = `${prize}（已無名額）`;
+      } else {
+        btn.textContent = prize;
+        btn.onclick = () => {
+          if (target === 'lastPrize') state.lastPrize = prize;
+          else state.riggedMap[target] = prize;
+          updatePrizeMappingUI();
+          prizeModal.classList.remove('show');
+        };
+      }
+      modalPrizePicker.appendChild(btn);
+    });
+
+    prizeModal.classList.add('show');
+  }
+
   closeEmojiModalBtn.addEventListener('click', () => emojiModal.classList.remove('show'));
-  emojiModal.addEventListener('click', (e) => {
-    if (e.target === emojiModal) emojiModal.classList.remove('show');
-  });
+  emojiModal.addEventListener('click', (e) => { if (e.target === emojiModal) emojiModal.classList.remove('show'); });
+
+  closePrizeModalBtn.addEventListener('click', () => prizeModal.classList.remove('show'));
+  prizeModal.addEventListener('click', (e) => { if (e.target === prizeModal) prizeModal.classList.remove('show'); });
 
   function showToast(message) {
     const toast = document.createElement('div');
@@ -1153,13 +1427,12 @@ Annie
     toast.style.lineHeight = '1.7';
     toast.textContent = message;
     
-    // 將 Toast 附加到 app 容器中，而不是 body，避免全螢幕被遮擋
     app.appendChild(toast);
     
     toast.animate([{ transform:'translateY(16px)', opacity:0 }, { transform:'translateY(0)', opacity:1 }], { duration:260, easing:'ease-out', fill:'forwards' });
     setTimeout(() => {
       toast.animate([{ transform:'translateY(0)', opacity:1 }, { transform:'translateY(14px)', opacity:0 }], { duration:240, easing:'ease-in', fill:'forwards' }).onfinish = () => toast.remove();
-    }, 3000);
+    }, 3500);
   }
 
   function switchView(showEl) {
@@ -1208,11 +1481,13 @@ Annie
       return;
     }
     const code = encodeConfig({ 
-      version: 3, 
+      version: 5, 
       names, 
       prizes,
       avatarMode: state.avatarMode,
-      avatarMap: state.avatarMap
+      avatarMap: state.avatarMap,
+      riggedMap: state.riggedMap,
+      lastPrize: state.lastPrize
     });
     const copied = await copyText(code);
     showToast(copied ? '已複製代碼，請保存於記事本中，使用時僅需一鍵導入貼上即可。' : '導出失敗，請稍後再試。');
@@ -1240,9 +1515,9 @@ Annie
         state.avatarMode = data.avatarMode;
         document.querySelector(`input[name="avatar-mode"][value="${data.avatarMode}"]`).checked = true;
       }
-      if (data.avatarMap) {
-        state.avatarMap = data.avatarMap;
-      }
+      if (data.avatarMap) state.avatarMap = data.avatarMap;
+      if (data.riggedMap) state.riggedMap = data.riggedMap;
+      if (data.lastPrize !== undefined) state.lastPrize = data.lastPrize;
 
       updateCounts();
       importModal.classList.remove('show');
@@ -1352,6 +1627,18 @@ Annie
     state.rungMap = rungMap;
   }
 
+  function getLogicalEndCol(playerIndex) {
+    let currentCol = playerIndex;
+    for (let r = 0; r < state.rowCount; r++) {
+      if (currentCol > 0 && state.rungMap[r][currentCol - 1]) {
+        currentCol--;
+      } else if (currentCol < state.colCount - 1 && state.rungMap[r][currentCol]) {
+        currentCol++;
+      }
+    }
+    return currentCol;
+  }
+
   function buildGameDOM() {
     ladderTop.innerHTML = '';
     ladderBottom.innerHTML = '';
@@ -1455,14 +1742,12 @@ Annie
       }
     }
 
-    // 計算精準的寶箱正中央位置，確保不受響應式縮放影響
     const chestWrap = document.getElementById(`chest-wrap-${currentCol}`);
     if (chestWrap) {
       const chestSvg = chestWrap.querySelector('.chest-svg');
       const containerRect = ladderContainer.getBoundingClientRect();
       const svgRect = chestSvg.getBoundingClientRect();
       const chestCenterX = svgRect.left - containerRect.left + (svgRect.width / 2);
-      // 加一點點向下偏移（+5），讓頭像視覺上安穩坐在寶箱正中央
       const chestCenterY = svgRect.top - containerRect.top + (svgRect.height / 2) + 5; 
       path.push({ x: chestCenterX, y: chestCenterY });
     }
@@ -1493,13 +1778,10 @@ Annie
     resultName.textContent = name;
     resultPrize.textContent = `獲得 ${prize}`;
     
-    // 清除可能殘留的 inline style，完全交由 CSS 的 .persist 類別控制顯示與隱藏
     resultCard.style.opacity = '';
     resultCard.style.transform = '';
-    
     resultCard.classList.add('persist');
     
-    // 不使用 fill: 'forwards'，避免狀態被動畫鎖死
     resultCard.animate([
       { opacity:0, transform:'translate(-50%,-50%) scale(.72)' },
       { opacity:1, transform:'translate(-50%,-50%) scale(1.03)', offset:.72 },
@@ -1524,7 +1806,6 @@ Annie
         resolve();
       };
       
-      // 雙重保險：萬一使用者的設備中斷了動畫執行，透過定時器確保一定能移除顯示狀態
       setTimeout(() => {
         if (resultCard.classList.contains('persist')) {
           resultCard.classList.remove('persist');
@@ -1614,7 +1895,6 @@ Annie
     const activeTop = document.getElementById(`top-name-${state.playerIndex}`);
     if (activeTop) activeTop.classList.add('active');
 
-    // 生成這次專屬的獨立頭像元素
     const avatarEl = document.createElement('div');
     avatarEl.className = 'player-avatar-element';
     avatarEl.innerHTML = `<div class="avatar-inner avatar-run">${emoji}</div>`;
@@ -1628,7 +1908,6 @@ Annie
     avatarEl.style.left = `${path[0].x}px`;
     avatarEl.style.top = `${path[0].y}px`;
 
-    // 開始跑動畫
     for (let i = 1; i < path.length; i++) {
       const prev = path[i - 1];
       const next = path[i];
@@ -1637,7 +1916,6 @@ Annie
       await animateAvatar(avatarEl, prev, next, dur);
     }
 
-    // 抵達寶箱，切換為靜止狀態並留在原地
     const inner = avatarEl.querySelector('.avatar-inner');
     inner.classList.remove('avatar-run');
     inner.classList.add('avatar-idle');
@@ -1669,22 +1947,41 @@ Annie
   }
 
   function initGame() {
-    const names = namesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
+    const rawNames = namesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
     const prizes = prizesInput.value.split('\n').map(v => v.trim()).filter(Boolean);
 
-    if (names.length < 2) {
+    if (rawNames.length < 2) {
       showToast('請至少輸入兩位尋寶家。');
       return;
     }
-    if (names.length !== prizes.length) {
+    if (rawNames.length !== prizes.length) {
       showToast('人物數量與獎項數量需要一致。');
       return;
     }
 
-    const shuffledPrizes = [...prizes].sort(() => Math.random() - 0.5);
+    let names = [...rawNames];
+    let currentRiggedMap = { ...state.riggedMap };
+    let rigErrors = [];
+
+    if (state.lastPrize !== 'none' && prizes.includes(state.lastPrize)) {
+      let assignedPlayer = names.find(n => currentRiggedMap[n] === state.lastPrize);
+
+      if (assignedPlayer) {
+        names = names.filter(n => n !== assignedPlayer);
+        names.push(assignedPlayer);
+      } else {
+        let freePlayer = names.slice().reverse().find(n => !currentRiggedMap[n] || currentRiggedMap[n] === 'random');
+        if (freePlayer) {
+          names = names.filter(n => n !== freePlayer);
+          names.push(freePlayer);
+          currentRiggedMap[freePlayer] = state.lastPrize;
+        } else {
+          rigErrors.push('無法安排壓軸獎項，因為所有人都有指定的獎項了');
+        }
+      }
+    }
 
     state.names = names;
-    state.prizes = shuffledPrizes;
     state.results = [];
     state.playerIndex = 0;
     state.colCount = names.length;
@@ -1692,7 +1989,6 @@ Annie
     state.isAnimating = false;
     state.phase = 'ready';
 
-    // 確定每一位玩家代表的頭像 (如果是隨機模式，就在開局前為每人固定配對一個，避免中途改變)
     state.playerEmojis = names.map(name => {
       if (state.avatarMode === 'random') {
         return avatarList[Math.floor(Math.random() * avatarList.length)];
@@ -1704,6 +2000,46 @@ Annie
     headerCount.textContent = String(state.colCount);
 
     buildLadderData();
+
+    let availablePrizes = [...prizes];
+    let chestAssignments = new Array(names.length).fill(null);
+
+    let playerToEndCol = [];
+    for(let i = 0; i < names.length; i++) {
+      playerToEndCol.push(getLogicalEndCol(i));
+    }
+
+    for (let i = 0; i < names.length; i++) {
+      let pName = names[i];
+      let pPrize = currentRiggedMap[pName];
+      
+      if (pPrize && pPrize !== 'random') {
+        let endCol = playerToEndCol[i];
+        if (!chestAssignments[endCol]) {
+          let prizeIdx = availablePrizes.indexOf(pPrize);
+          if (prizeIdx !== -1) {
+            chestAssignments[endCol] = pPrize;
+            availablePrizes.splice(prizeIdx, 1);
+          } else {
+            rigErrors.push(`指定的獎項數量不足: ${pPrize}`);
+          }
+        }
+      }
+    }
+
+    if (rigErrors.length > 0) {
+      showToast('提示：部分指定條件因衝突而無法成立（' + rigErrors[0] + '）');
+    }
+
+    availablePrizes.sort(() => Math.random() - 0.5);
+    for(let i = 0; i < chestAssignments.length; i++) {
+      if(!chestAssignments[i]) {
+        chestAssignments[i] = availablePrizes.pop();
+      }
+    }
+
+    state.prizes = chestAssignments;
+
     buildGameDOM();
     switchView(gameView);
 
@@ -1711,7 +2047,6 @@ Annie
       drawLadderCanvas();
       clearActiveTop();
       
-      // 清除前一局遺留下來的頭像
       document.querySelectorAll('.player-avatar-element').forEach(el => el.remove());
 
       hideResultCardInstant();
@@ -1796,7 +2131,6 @@ Annie
     }
   });
 
-  // 初始執行一次
   updateCounts();
   createBackgroundPetals();
 })();
